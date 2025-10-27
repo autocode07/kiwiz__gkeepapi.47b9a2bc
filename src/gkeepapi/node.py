@@ -1040,36 +1040,33 @@ class Label(Element, TimestampsMixin):
 
     def __init__(self) -> None:
         """Construct a label"""
-        super().__init__()
-
+        Element.__init__(self)
+        TimestampsMixin.__init__(self)
+        
         create_time = time.time()
-
         self.id = self._generateId(create_time)
         self._name = ""
-        self.timestamps = NodeTimestamps(create_time)
-        self._merged = NodeTimestamps.int_to_dt(0)
+        self._merged = self.timestamps.int_to_dt(create_time)
 
     @classmethod
     def _generateId(cls, tz: float) -> str:
-        return "tag.{}.{:x}".format(
-            "".join(
-                [
-                    random.choice("abcdefghijklmnopqrstuvwxyz0123456789")  # noqa: S311
-                    for _ in range(12)
-                ]
-            ),
-            int(tz * 1000),
+        """Generate a unique label ID"""
+        return "tag.{}.{:016x}".format(
+            "{:x}".format(int(tz * 1000)),
+            random.randint(0x0000000000000000, 0xFFFFFFFFFFFFFFFF),  # noqa: S311
         )
 
     def _load(self, raw: dict) -> None:
+        """Load label from raw representation"""
         super()._load(raw)
-        self.id = raw["mainId"]
-        self._name = raw["name"]
-        self.timestamps.load(raw["timestamps"])
+        self.id = raw.get("mainId", self.id)
+        self._name = raw.get("name", "")
+        if "timestamps" in raw:
+            self.timestamps.load(raw["timestamps"])
         self._merged = (
-            NodeTimestamps.str_to_dt(raw["lastMerged"])
-            if "lastMerged" in raw
-            else NodeTimestamps.int_to_dt(0)
+            self.timestamps.str_to_dt(raw["lastMerged"]) 
+            if "lastMerged" in raw 
+            else self._merged
         )
 
     def save(self, clean: bool = True) -> dict:
@@ -1077,8 +1074,8 @@ class Label(Element, TimestampsMixin):
         ret = super().save(clean)
         ret["mainId"] = self.id
         ret["name"] = self._name
+        ret["lastMerged"] = self.timestamps.dt_to_str(self._merged)
         ret["timestamps"] = self.timestamps.save(clean)
-        ret["lastMerged"] = NodeTimestamps.dt_to_str(self._merged)
         return ret
 
     @property
@@ -1092,7 +1089,9 @@ class Label(Element, TimestampsMixin):
 
     @name.setter
     def name(self, value: str) -> None:
+        """Set the label name"""
         self._name = value
+        self._dirty = True
         self.touch(True)
 
     @property
@@ -1106,15 +1105,18 @@ class Label(Element, TimestampsMixin):
 
     @merged.setter
     def merged(self, value: datetime.datetime) -> None:
+        """Set the merge datetime"""
         self._merged = value
-        self.touch()
+        self._dirty = True
 
     @property
-    def dirty(self) -> bool:  # noqa: D102
+    def dirty(self) -> bool:
+        """Check if the label is dirty"""
         return super().dirty or self.timestamps.dirty
 
     def __str__(self) -> str:
-        return self.name
+        """String representation of the label"""
+        return self._name
 
 
 class NodeLabels(Element):
