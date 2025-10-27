@@ -2121,13 +2121,6 @@ class Blob(Node):
             return None
 
         bcls = None
-        try:
-            bcls = cls._blob_type_map[BlobType(_type)]
-        except (KeyError, ValueError) as e:
-            logger.warning("Unknown blob type: %s", _type)
-            if DEBUG:  # pragma: no cover
-                raise exception.ParseException(f"Parse error for {_type}", raw) from e
-            return None
         blob = bcls()
         blob.load(raw)
 
