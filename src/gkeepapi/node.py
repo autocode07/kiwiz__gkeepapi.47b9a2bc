@@ -1358,13 +1358,14 @@ class Node(Element, TimestampsMixin):
             self.touch()
 
     @property
-    def new(self) -> bool:
+    def new(self) ->bool:
         """Get whether this node has been persisted to the server.
 
         Returns:
             True if node is new.
         """
-        return self.server_id is None
+        """TODO: Implement this function"""
+        pass
 
     @property
     def dirty(self) -> bool:  # noqa: D102
