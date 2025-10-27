@@ -1689,7 +1689,6 @@ class Note(TopLevelNode):
         if node is None:
             node = ListItem(parent_id=self.id)
             self.append(node, True)
-        node.text = value
         self.touch(True)
 
     def __str__(self) -> str:
