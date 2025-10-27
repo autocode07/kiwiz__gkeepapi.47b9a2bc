@@ -1755,7 +1755,7 @@ class List(TopLevelNode):
             Sorted items.
         """
 
-        class T(tuple):
+        class T():
             """Tuple with element-based sorting"""
 
             __slots__ = ()
