@@ -1785,9 +1785,6 @@ class List(TopLevelNode):
             def __eq__(self, other: "T") -> bool:  # pragma: no cover
                 return self.__cmp__(other) == 0
 
-            def __ne__(self, other: "T") -> bool:  # pragma: no cover
-                return self.__cmp__(other) != 0
-
         def key_func(x: ListItem) -> T:
             if x.indented:
                 return T((int(x.parent_item.sort), int(x.sort)))
@@ -1831,15 +1828,6 @@ class List(TopLevelNode):
             List items.
         """
         return self.sorted_items(self._items())
-
-    @property
-    def checked(self) -> list[ListItem]:
-        """Get all checked listitems.
-
-        Returns:
-            List items.
-        """
-        return self.sorted_items(self._items(True))
 
     @property
     def unchecked(self) -> list[ListItem]:
