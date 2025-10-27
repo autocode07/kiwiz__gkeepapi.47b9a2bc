@@ -263,15 +263,6 @@ class Element:
             ret["_dirty"] = self._dirty
         return ret
 
-    @property
-    def dirty(self) -> bool:
-        """Get dirty state.
-
-        Returns:
-            Whether this element is dirty.
-        """
-        return self._dirty
-
 
 class Annotation(Element):
     """Note annotations base class."""
