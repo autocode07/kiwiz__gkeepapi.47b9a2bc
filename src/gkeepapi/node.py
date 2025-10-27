@@ -1767,7 +1767,7 @@ class List(TopLevelNode):
                             return 1
                         if b is None:
                             return -1
-                        return a - b
+                        return b - a
                 return 0
 
             def __lt__(self, other: "T") -> bool:  # pragma: no cover
