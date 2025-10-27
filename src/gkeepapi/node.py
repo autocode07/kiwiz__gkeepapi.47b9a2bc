@@ -295,14 +295,18 @@ class Annotation(Element):
         return ret
 
     @classmethod
+    @classmethod
     def _generateAnnotationId(cls) -> str:
-        return "{:08x}-{:04x}-{:04x}-{:04x}-{:012x}".format(
-            random.randint(0x00000000, 0xFFFFFFFF),  # noqa: S311
-            random.randint(0x0000, 0xFFFF),  # noqa: S311
-            random.randint(0x0000, 0xFFFF),  # noqa: S311
-            random.randint(0x0000, 0xFFFF),  # noqa: S311
-            random.randint(0x000000000000, 0xFFFFFFFFFFFF),  # noqa: S311
-        )
+        """Generate a unique annotation ID."""
+        import time
+        import random
+    
+        current_time = time.time()
+        # Generate a random string component
+        random_part = ''.join(random.choice('abcdefghijklmnopqrstuvwxyz0123456789') for _ in range(8))
+    
+        # Create ID in format: annotation.{random}.{timestamp_hex}
+        return "annotation.{}.{:x}".format(random_part, int(current_time * 1000))
 
 
 class WebLink(Annotation):
