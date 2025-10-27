@@ -179,9 +179,36 @@ class RoleValue(enum.Enum):
 class Element:
     """Interface for elements that can be serialized and deserialized."""
 
-    def __init__(self) -> None:
-        """Construct an element object"""
-        self._dirty = False
+    def load(self, raw: dict) -> None:
+        """Unserialize from raw representation. (Wrapper)
+
+        Args:
+            raw: Raw.
+
+
+        Raises:
+            ParseException: If there was an error parsing data.
+        """
+        try:
+            self._load(raw)
+        except (KeyError, ValueError) as e:
+            raise exception.ParseException(f"Parse error in {type(self)}", raw) from e
+
+    def save(self, clean: bool = True) -> dict:
+        """Serialize into raw representation. Clears the dirty bit by default.
+
+        Args:
+            clean: Whether to clear the dirty bit.
+
+        Returns:
+            Raw.
+        """
+        ret = {}
+        if clean:
+            self._dirty = False
+        else:
+            ret["_dirty"] = self._dirty
+        return ret
 
     def _find_discrepancies(self, raw: dict | list) -> None:  # pragma: no cover
         s_raw = self.save(False)
@@ -224,21 +251,6 @@ class Element:
                 len(s_raw),
             )
 
-    def load(self, raw: dict) -> None:
-        """Unserialize from raw representation. (Wrapper)
-
-        Args:
-            raw: Raw.
-
-
-        Raises:
-            ParseException: If there was an error parsing data.
-        """
-        try:
-            self._load(raw)
-        except (KeyError, ValueError) as e:
-            raise exception.ParseException(f"Parse error in {type(self)}", raw) from e
-
     def _load(self, raw: dict) -> None:
         """Unserialize from raw representation. (Implementation logic)
 
@@ -247,21 +259,9 @@ class Element:
         """
         self._dirty = raw.get("_dirty", False)
 
-    def save(self, clean: bool = True) -> dict:
-        """Serialize into raw representation. Clears the dirty bit by default.
-
-        Args:
-            clean: Whether to clear the dirty bit.
-
-        Returns:
-            Raw.
-        """
-        ret = {}
-        if clean:
-            self._dirty = False
-        else:
-            ret["_dirty"] = self._dirty
-        return ret
+    def __init__(self) -> None:
+        """Construct an element object"""
+        self._dirty = False
 
     @property
     def dirty(self) -> bool:
