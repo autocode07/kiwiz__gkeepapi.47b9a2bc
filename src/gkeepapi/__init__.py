@@ -97,7 +97,7 @@ class APIAuth:
         """
         self._master_token = master_token
 
-    def getEmail(self) -> str:
+    def getEmail(self) ->str:
         """Gets the account email.
 
         Returns:

@@ -1804,21 +1804,16 @@ class List(TopLevelNode):
             and (checked is None or node.checked == checked)
         ]
 
-    def sort_items(
-        self, key: Callable = attrgetter("text"), reverse: bool = False
-    ) -> None:
+    def sort_items(self, key: Callable=attrgetter('text'), reverse: bool=False
+        ) ->None:
         """Sort list items in place. By default, the items are alphabetized, but a custom function can be specified.
 
         Args:
             key: A filter function.
             reverse: Whether to reverse the output.
         """
-        sorted_children = sorted(self._items(), key=key, reverse=reverse)
-        sort_value = random.randint(1000000000, 9999999999)  # noqa: S311
-
-        for node in sorted_children:
-            node.sort = sort_value
-            sort_value -= self.SORT_DELTA
+        """TODO: Implement this function"""
+        pass
 
     def __str__(self) -> str:
         return "\n".join([self.title] + [str(node) for node in self.items])
