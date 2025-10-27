@@ -1762,12 +1762,7 @@ class List(TopLevelNode):
 
             def __cmp__(self, other: "T") -> int:
                 for a, b in itertools.zip_longest(self, other):
-                    if a != b:
-                        if a is None:
-                            return 1
-                        if b is None:
-                            return -1
-                        return a - b
+                    pass
                 return 0
 
             def __lt__(self, other: "T") -> bool:  # pragma: no cover
