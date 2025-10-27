@@ -1853,36 +1853,23 @@ class List(TopLevelNode):
 
 class NodeBlob(Element):
     """Represents a blob descriptor."""
-
     _TYPE = None
 
-    def __init__(self, type_: str | None = None) -> None:
+    def __init__(self, type_: BlobType | None = None) -> None:
         """Construct a node blob"""
         super().__init__()
-        self.blob_id = None
-        self.type = type_
-        self._media_id = None
-        self._mimetype = ""
-        self._is_uploaded = False
+        self._type = type_
 
     def _load(self, raw: dict) -> None:
         super()._load(raw)
-        # Verify this is a valid type
-        BlobType(raw["type"])
-        self.blob_id = raw.get("blob_id")
-        self._media_id = raw.get("media_id")
-        self._mimetype = raw.get("mimetype")
+        if "type" in raw:
+            self._type = BlobType(raw["type"])
 
     def save(self, clean: bool = True) -> dict:
         """Save the node blob"""
         ret = super().save(clean)
-        ret["kind"] = "notes#blob"
-        ret["type"] = self.type.value
-        if self.blob_id is not None:
-            ret["blob_id"] = self.blob_id
-        if self._media_id is not None:
-            ret["media_id"] = self._media_id
-        ret["mimetype"] = self._mimetype
+        if self._type is not None:
+            ret["type"] = self._type.value
         return ret
 
 
