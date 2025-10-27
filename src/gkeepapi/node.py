@@ -1592,8 +1592,6 @@ class ListItem(Node):
             node: Item to indent.
             dirty: Whether this node should be marked dirty.
         """
-        if node.subitems:
-            return
 
         self._subitems[node.id] = node
         node.super_list_item_id = self.id
