@@ -734,6 +734,7 @@ class NodeTimestamps(Element):
         return datetime.datetime.fromtimestamp(tz, tz=datetime.timezone.utc)
 
     @classmethod
+    @classmethod
     def dt_to_str(cls, dt: datetime.datetime) -> str:
         """Convert a datetime to a str.
 
